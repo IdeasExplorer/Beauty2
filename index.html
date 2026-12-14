@@ -20,15 +20,45 @@
   button, input, textarea { font:inherit; }
   button { color:inherit; }
   .app { width:100%; height:100%; display:flex; flex-direction:column; }
+  body.locked .app { filter:blur(3px); pointer-events:none; user-select:none; }
+  .main-area { display:flex; flex:1; min-height:0; position:relative; }
+  .project-sidebar { width:232px; min-width:208px; display:flex; flex-direction:column; background:rgba(255,255,255,.93); border-right:1px solid #e7e9eb; z-index:8; }
+  .project-sidebar-head { padding:20px 16px 12px; display:flex; flex-direction:column; gap:5px; border-bottom:1px solid #eff0f2; }
+  .project-sidebar-title { color:#353a40; font-size:11px; font-weight:750; letter-spacing:.11em; }
+  .project-sidebar-sub { color:#9a9fa6; font-size:10px; line-height:1.4; }
+  .library-button { align-self:flex-start; margin-top:7px; height:29px; padding:0 9px; border:1px solid #e2e5e8; border-radius:8px; background:#fff; color:#555c64; font-size:10px; font-weight:650; cursor:pointer; }
+  .library-button:hover { background:#f2f3f4; border-color:#d4d8dc; }
+  .library-status { margin-top:3px; color:#9198a0; font-size:9px; line-height:1.4; overflow-wrap:anywhere; }
+  .library-status.connected { color:#557260; }
+  .library-status.warning { color:#9b7445; }
+  .library-menu { position:fixed; z-index:500; min-width:225px; }
+  .project-list { flex:1; min-height:0; overflow-y:auto; padding:10px 8px 18px; }
+  .project-item { display:flex; align-items:center; gap:4px; min-height:37px; margin:2px 0; padding:2px 4px; border:1px solid transparent; border-radius:8px; }
+  .project-item.active { background:#f0f1f3; border-color:#e7e9eb; }
+  .project-select { flex:1; min-width:0; height:30px; display:flex; align-items:center; gap:8px; padding:0 7px; border:0; background:transparent; text-align:left; color:#555c64; font-size:11px; font-weight:580; cursor:pointer; }
+  .project-select:before { content:'▱'; color:#9aa0a7; font-size:14px; flex:0 0 auto; }
+  .project-item.active .project-select { color:#25292e; font-weight:700; }
+  .project-select span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .project-delete { width:23px; height:23px; flex:0 0 23px; padding:0; border:0; border-radius:6px; background:transparent; color:#a0a5ac; font-size:16px; line-height:1; cursor:pointer; opacity:.55; }
+  .project-item:hover .project-delete, .project-item.active .project-delete { opacity:1; }
+  .project-delete:hover { color:#a14c4c; background:#f8eeee; }
+  .app.presentation .project-sidebar { display:none !important; }
+  .auth-gate { position:fixed; inset:0; z-index:2000; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(244,245,246,.94); backdrop-filter:blur(15px); }
+  .auth-gate.hidden { display:none; }
+  .auth-card { width:min(360px,100%); padding:30px; border:1px solid #e2e4e7; border-radius:16px; background:rgba(255,255,255,.97); box-shadow:0 18px 55px rgba(24,27,31,.1); }
+  .auth-title { margin:0 0 7px; color:#292d32; font-size:16px; font-weight:700; }
+  .auth-sub { margin:0 0 21px; color:#858b93; font-size:11px; line-height:1.55; }
+  .auth-card input { width:100%; height:42px; padding:0 12px; border:1px solid #dfe2e5; border-radius:9px; background:#fff; color:#292d32; outline:none; font-size:13px; }
+  .auth-card input:focus { border-color:#9aa1a9; box-shadow:0 0 0 3px rgba(120,128,138,.1); }
+  .auth-card button { width:100%; height:40px; margin-top:12px; border:0; border-radius:9px; background:#292d32; color:#fff; font-size:12px; font-weight:650; cursor:pointer; }
+  .auth-error { min-height:16px; margin-top:9px; color:#a34b4b; font-size:10px; }
+  .project-rename-field { width:100%; height:38px; padding:0 10px; border:1px solid #e1e4e7; border-radius:8px; color:#454b53; outline:none; }
+  .project-rename-field:focus { border-color:#9aa1a9; }
   .topbar {
-    height:66px; min-height:66px; display:flex; align-items:center; gap:18px; padding:0 22px;
+    height:66px; min-height:66px; display:flex; align-items:center; justify-content:flex-start; gap:18px; padding:0 22px;
     background:rgba(255,255,255,.92); border-bottom:1px solid #e8e9eb; z-index:20;
     box-shadow:0 2px 10px rgba(24,27,31,.025); backdrop-filter:blur(14px);
   }
-  .project-name-wrap { display:flex; align-items:center; min-width:245px; }
-  .project-name { width:245px; max-width:30vw; border:0; outline:0; padding:7px 0; background:transparent; color:#25292e; font-family:var(--ui-font); font-size:12px; line-height:1.45; letter-spacing:0; font-weight:680; text-transform:none; }
-  .project-name::placeholder { color:#9a9fa6; opacity:1; }
-  .project-name:focus { border-bottom:1px solid #c9cdd2; }
   .tool-btn.save-json { background:#fff; border-color:#e1e3e6; color:#42474e; }
   .tool-btn.save-json:hover { background:#f2f3f4; border-color:#d5d8dc; }
   .toolbar-group { display:flex; align-items:center; gap:5px; }
@@ -40,9 +70,6 @@
   .tool-btn.primary:hover { background:#42474e; }
   .tool-btn .ico { font-size:15px; line-height:1; }
   .toolbar-divider { width:1px; height:25px; background:#e6e7e9; margin:0 7px; }
-  .save-state { display:flex; align-items:center; gap:7px; font-size:11px; color:#92979e; min-width:110px; justify-content:flex-end; }
-  .save-dot { width:6px; height:6px; border-radius:50%; background:#8b929a; }
-  .save-state.saved .save-dot { background:#84968b; }
   .canvas-wrap { flex:1; position:relative; overflow:hidden; background-color:var(--canvas-bg,#f7f8f9); background-image:radial-gradient(var(--canvas-dot,#dfe2e5) .8px, transparent .8px); background-size:22px 22px; touch-action:none; }
   .canvas-wrap.panning { cursor:grabbing; }
   .canvas-hint { position:absolute; left:23px; bottom:18px; z-index:3; padding:8px 11px; border:1px solid rgba(225,227,230,.9); background:rgba(255,255,255,.75); backdrop-filter:blur(8px); border-radius:9px; color:#8b9097; font-size:10px; pointer-events:none; }
@@ -65,6 +92,7 @@
   .node.drop-target-invalid { border-color:#b77777; outline:2px dashed rgba(183,119,119,.62); outline-offset:4px; }
   .node.dragging { box-shadow:none; transition:none; z-index:10; }
   .app.presentation .topbar, .app.presentation .bottom-toolbar { display:none !important; }
+  .app.presentation .main-area { flex:1; }
   .app.presentation .canvas-hint, .app.presentation .canvas-tools, .app.presentation .toast { display:none !important; }
   .app.presentation .add-port, .app.presentation .node-kebab, .app.presentation .drag-grip { opacity:0 !important; pointer-events:none !important; }
   .node-top { display:flex; align-items:flex-start; gap:8px; padding:12px 13px 10px; }
@@ -175,15 +203,17 @@
   .free-text-item .free-text-grip, .free-text-item .free-text-delete { box-shadow:0 1px 4px rgba(20,24,28,.08); }
   .canvas-wrap.draw-line-mode { cursor:crosshair; }
   @media (max-width:760px) {
-    .project-name-wrap { min-width:0; flex:1; }
-    .project-name { width:100%; max-width:34vw; font-size:10px; }
+    .project-sidebar { width:168px; min-width:148px; }
+    .project-sidebar-head { padding:14px 10px 10px; }
+    .project-list { padding:8px 5px 14px; }
+    .topbar { overflow-x:auto; }
     .bottom-toolbar { padding:0 10px; height:52px; min-height:52px; }
     .bottom-toolbar .bottom-caption { display:none; }
   }
   @media (max-width:760px) {
     .topbar { height:58px; min-height:58px; padding:0 10px; gap:7px; }
     .brand { min-width:0; margin-right:3px; }
-    .brand-sub, .tool-label, .save-state { display:none; }
+    .brand-sub, .tool-label { display:none; }
     .tool-btn { padding:0 8px; min-width:33px; }
     .toolbar-divider { margin:0 2px; }
     .canvas-hint { max-width:calc(100% - 30px); left:12px; bottom:12px; font-size:9px; }
@@ -191,10 +221,9 @@
   }
 </style>
 </head>
-<body>
+<body class="locked">
 <div class="app">
   <header class="topbar">
-    <div class="project-name-wrap"><input class="project-name" id="projectName" type="text" maxlength="90" placeholder="NOME DO PROJETO" aria-label="Nome do projeto" /></div>
     <div class="toolbar-group">
       <button class="tool-btn" id="newMapBtn" title="Criar novo mapa"><span class="ico">＋</span><span class="tool-label">Novo</span></button>
       <button class="tool-btn" id="openBtn" title="Abrir arquivo JSON"><span class="ico">↥</span><span class="tool-label">Abrir</span></button>
@@ -211,10 +240,18 @@
       <button class="tool-btn" id="backgroundBtn" title="Mudar cor do fundo"><span class="ico">◌</span><span class="tool-label">Fundo</span></button>
       <button class="tool-btn" id="presentationBtn" title="Modo apresentação (F)" aria-pressed="false"><span class="ico">⛶</span><span class="tool-label">Apresentar</span></button>
     </div>
-    <div class="toolbar-spacer"></div>
-    <div class="save-state" id="saveState"><span class="save-dot"></span><span id="saveStateText">Pronto para começar</span></div>
   </header>
-  <main class="canvas-wrap" id="canvasWrap" aria-label="Área de construção do mapa mental">
+  <div class="main-area">
+    <aside class="project-sidebar" aria-label="Projetos">
+      <div class="project-sidebar-head">
+        <div class="project-sidebar-title">MEUS MAPAS</div>
+        <div class="project-sidebar-sub">Acesso rápido aos seus mapas.</div>
+        <button class="library-button" id="libraryBtn" type="button" title="Use uma biblioteca portátil para manter seus mapas sincronizados entre navegadores">⇄ Biblioteca portátil</button>
+        <div class="library-status" id="libraryStatus">Salvamento automático neste navegador</div>
+      </div>
+      <div class="project-list" id="projectList"></div>
+    </aside>
+    <main class="canvas-wrap" id="canvasWrap" aria-label="Área de construção do mapa mental">
     <div class="world" id="world">
       <svg class="edges" id="edges" viewBox="-7000 -7000 14000 14000" aria-hidden="true"></svg>
       <div class="free-lines-layer" id="freeLinesLayer"></div>
@@ -225,7 +262,8 @@
     <div class="canvas-tools">
       <button id="zoomOut" title="Diminuir zoom">−</button><span class="zoom-label" id="zoomLabel">100%</span><button id="zoomIn" title="Aumentar zoom">＋</button><button id="fitBtn" title="Enquadrar mapa">⌗</button>
     </div>
-  </main>
+    </main>
+  </div>
   <footer class="bottom-toolbar" aria-label="Ferramentas de desenho">
     <button class="tool-btn" id="lineToolBtn" title="Adicionar linha"><span class="ico">／</span><span>Linha</span></button>
     <button class="tool-btn" id="addTextBtn" title="Adicionar texto livre"><span class="ico" style="font-weight:750">T</span><span>Texto</span></button>
@@ -245,6 +283,7 @@
   </footer>
 </div>
 <input type="file" id="openFile" accept=".json,application/json" hidden />
+<input type="file" id="libraryFileInput" accept=".json,application/json" hidden />
 <input type="file" id="imageFile" accept="image/*" hidden />
 <div class="palette-pop" id="palettePop">
   <div class="pop-title">PALETA MONOCROMÁTICA</div>
@@ -301,6 +340,36 @@
     </div>
   </div>
 </div>
+<div class="menu-pop" id="projectContextMenu">
+  <button class="menu-item" data-project-action="rename"><span class="mi">✎</span>Renomear projeto</button>
+  <button class="menu-item danger" data-project-action="delete"><span class="mi">⌫</span>Excluir projeto</button>
+</div>
+<div class="menu-pop library-menu" id="libraryMenu">
+  <div class="menu-caption">BIBLIOTECA PORTÁTIL</div>
+  <button class="menu-item" data-library-action="create"><span class="mi">＋</span>Criar arquivo de biblioteca</button>
+  <button class="menu-item" data-library-action="open"><span class="mi">↥</span>Abrir biblioteca existente</button>
+  <button class="menu-item" data-library-action="export"><span class="mi">↓</span>Exportar todos os mapas</button>
+  <button class="menu-item" data-library-action="reconnect"><span class="mi">⟳</span>Reconectar arquivo vinculado</button>
+  <div class="menu-sep"></div>
+  <button class="menu-item danger" data-library-action="disconnect"><span class="mi">×</span>Desvincular arquivo</button>
+</div>
+<div class="modal-backdrop" id="projectRenameModal">
+  <form class="modal" id="projectRenameForm">
+    <h2>Renomear projeto</h2>
+    <p class="sub">Escolha como este mapa aparecerá na sua lista de projetos.</p>
+    <label class="field"><span>Nome do projeto</span><input class="project-rename-field" type="text" id="projectRenameInput" maxlength="90" placeholder="Nome do mapa" /></label>
+    <div class="modal-actions"><button type="button" id="cancelProjectRename">Cancelar</button><button type="submit" class="confirm">Salvar nome</button></div>
+  </form>
+</div>
+<div class="auth-gate" id="authGate">
+  <form class="auth-card" id="authForm">
+    <h1 class="auth-title">Mapa Mental Studio</h1>
+    <p class="auth-sub">Digite a senha para acessar seus projetos e continuar editando seus mapas.</p>
+    <input type="password" id="authPassword" placeholder="Senha de acesso" autocomplete="current-password" aria-label="Senha de acesso" autofocus />
+    <button type="submit">Entrar</button>
+    <div class="auth-error" id="authError" aria-live="polite"></div>
+  </form>
+</div>
 <div class="toast" id="toast"></div>
 <script>
 (() => {
@@ -312,7 +381,10 @@
   const BACKGROUND_PALETTE = ['#f7f8f9','#f0f1f3','#e7e9ec','#d9dde2','#c5cbd2','#aeb5bd','#737a83','#34383e'];
   const DEFAULT_BACKGROUND = '#f7f8f9';
   const FONT_FAMILIES = ['Inter','Arial','Georgia','Times New Roman','Verdana','Trebuchet MS','Courier New'];
-  const STORAGE_KEY = 'mapa-mental-studio-v1';
+  const STORAGE_KEY = 'mapa-mental-studio-v1'; // chave legada, usada para migrar a última versão
+  const PROJECTS_KEY = 'mapa-mental-studio-projects-v2';
+  const PROJECT_DB_NAME = 'MapaMentalStudioProjects';
+  const LIBRARY_FORMAT = 'mapa-mental-studio-library';
   const app = $('.app');
   const canvas = $('#canvasWrap'), world = $('#world'), nodesLayer = $('#nodesLayer'), edgesSvg = $('#edges');
   const freeLinesLayer = $('#freeLinesLayer'), freeTextsLayer = $('#freeTextsLayer');
@@ -326,10 +398,317 @@
   let clipboardGraph = null, pointerWorld = {x:0,y:0}, drag = null, pan = null, saveTimer = null;
   let selectedFree = null, drawMode = null, drawingLine = null, shapeDrag = null;
   let palettePinned = false;
+  let projectStore = {activeId:null, projects:[]};
+  let activeProjectId = null;
+  let projectDbPromise = null;
+  let storeReady = false;
+  let libraryFileHandle = null;
+  let libraryPermissionNeeded = false;
+  let libraryLastModified = null;
+  let libraryLastContent = null;
+  let libraryLastError = '';
+  let libraryWriteQueue = Promise.resolve();
+  let storageFailureNotified = false;
+  let storagePersistenceGranted = false;
+  let projectContextId = null;
+  let projectRenameId = null;
+  let editInitialTopicAfterLogin = false;
   let presentationMode = false;
   let nodeSizes = new Map();
 
   function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+  function safeStorageGet(key) { try { return localStorage.getItem(key); } catch(e) { return null; } }
+  function safeStorageSet(key,value) { try { localStorage.setItem(key,value); return true; } catch(e) { return false; } }
+  function blankMapState() {
+    return {projectName:'Sem nome',backgroundColor:DEFAULT_BACKGROUND,nodes:[{id:'n1',parentId:null,side:null,x:0,y:0,title:'Nova ideia',body:'',color:'#ffffff',textColor:null,cornerStyle:'rounded',outline:true,image:null,link:''}],lines:[],texts:[],nextId:2};
+  }
+  function normalizeMapState(raw) {
+    const data=raw&&typeof raw==='object'?raw:{};
+    return {
+      projectName:String(data.projectName||''),
+      backgroundColor:/^#[0-9a-f]{6}$/i.test(data.backgroundColor||'')?data.backgroundColor:DEFAULT_BACKGROUND,
+      nodes:Array.isArray(data.nodes)&&data.nodes.length?data.nodes.map(n=>({...n,outline:n.outline!==false})):blankMapState().nodes,
+      lines:Array.isArray(data.lines)?data.lines:[],
+      texts:Array.isArray(data.texts)?data.texts:[],
+      nextId:Number(data.nextId)||2
+    };
+  }
+  function currentProject() { return projectStore.projects.find(p=>p.id===activeProjectId)||null; }
+  function captureCurrentProject() {
+    const project=currentProject();
+    if(!project)return;
+    state.projectName=project.name||'Sem nome';
+    project.state=clone(state);
+    project.state.projectName=project.name||'Sem nome';
+    project.view={x:camera.x,y:camera.y,zoom:camera.zoom};
+    project.updatedAt=Date.now();
+    projectStore.activeId=activeProjectId;
+  }
+  function openProjectDb() {
+    if(!('indexedDB' in window)) return Promise.reject(new Error('IndexedDB indisponível'));
+    if(!projectDbPromise) projectDbPromise=new Promise((resolve,reject)=>{
+      const req=indexedDB.open(PROJECT_DB_NAME,1);
+      req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('appdata'))db.createObjectStore('appdata',{keyPath:'key'});};
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>reject(req.error||new Error('Falha ao abrir o armazenamento'));
+      req.onblocked=()=>reject(new Error('Armazenamento bloqueado'));
+    });
+    return projectDbPromise;
+  }
+  async function readProjectStore() {
+    try {
+      const db=await openProjectDb();
+      const record=await new Promise((resolve,reject)=>{const tx=db.transaction('appdata','readonly');const req=tx.objectStore('appdata').get('projects');req.onsuccess=()=>resolve(req.result?.value||null);req.onerror=()=>reject(req.error);});
+      if(record)return record;
+    } catch(e) {}
+    try {const raw=localStorage.getItem(PROJECTS_KEY);return raw?JSON.parse(raw):null;} catch(e) {return null;}
+  }
+  async function readStoredLibraryHandle() {
+    try {
+      const db=await openProjectDb();
+      return await new Promise((resolve,reject)=>{const tx=db.transaction('appdata','readonly');const req=tx.objectStore('appdata').get('libraryHandle');req.onsuccess=()=>resolve(req.result?.value||null);req.onerror=()=>reject(req.error);});
+    } catch(e) { return null; }
+  }
+  async function storeLibraryHandle(handle) {
+    const db=await openProjectDb();
+    await new Promise((resolve,reject)=>{const tx=db.transaction('appdata','readwrite');tx.objectStore('appdata').put({key:'libraryHandle',value:handle});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('Não foi possível guardar a referência ao arquivo'));});
+  }
+  async function clearStoredLibraryHandle() {
+    try {const db=await openProjectDb();await new Promise((resolve,reject)=>{const tx=db.transaction('appdata','readwrite');tx.objectStore('appdata').delete('libraryHandle');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});} catch(e) {}
+  }
+  function normalizedLibrary(data) {
+    if(!data || data.format!==LIBRARY_FORMAT || !Array.isArray(data.projects)) throw new Error('Este arquivo não é uma biblioteca do Mapa Mental Studio.');
+    const projects=data.projects.filter(p=>p&&typeof p==='object').map((p,i)=>({
+      id:typeof p.id==='string'&&p.id?p.id:`lib_${Date.now().toString(36)}_${i}`,
+      name:String(p.name||p.state?.projectName||'Sem nome').trim()||'Sem nome',
+      state:normalizeMapState(p.state),
+      view:p.view&&Number.isFinite(p.view.x)&&Number.isFinite(p.view.y)?{x:Number(p.view.x),y:Number(p.view.y),zoom:Math.max(.28,Math.min(2.1,Number(p.view.zoom)||1))}:null,
+      updatedAt:Number(p.updatedAt)||Date.now()
+    }));
+    if(!projects.length) throw new Error('A biblioteca não contém projetos.');
+    const activeId=projects.some(p=>p.id===data.activeId)?data.activeId:projects[0].id;
+    return {activeId,projects};
+  }
+  function makeLibraryPayload() {
+    if(activeProjectId) captureCurrentProject();
+    return {format:LIBRARY_FORMAT,version:1,updatedAt:new Date().toISOString(),activeId:projectStore.activeId||activeProjectId,projects:clone(projectStore.projects)};
+  }
+  function updateLibraryStatus(message,kind='') {
+    const el=$('#libraryStatus'); if(!el)return;
+    el.textContent=message;el.classList.toggle('connected',kind==='connected');el.classList.toggle('warning',kind==='warning');
+  }
+  async function readLibraryHandle(handle) {
+    const file=await handle.getFile();
+    libraryLastModified=file.lastModified;
+    libraryLastContent=await file.text();
+    const data=JSON.parse(libraryLastContent);
+    return normalizedLibrary(data);
+  }
+  async function writeLinkedLibrary(payload) {
+    if(!libraryFileHandle) return true;
+    try {
+      let permission=await libraryFileHandle.queryPermission({mode:'readwrite'});
+      if(permission!=='granted') {
+        libraryPermissionNeeded=true;
+        updateLibraryStatus(`Permissão pendente: ${libraryFileHandle.name}. Clique em Biblioteca portátil para reconectar.`, 'warning');
+        libraryLastError='Permissão de gravação pendente para a biblioteca portátil.';
+        return false;
+      }
+      const currentFile=await libraryFileHandle.getFile();
+      const currentContent=await currentFile.text();
+      if(libraryLastContent!==null && currentContent!==libraryLastContent) {
+        libraryLastError='A biblioteca foi alterada em outro navegador.';
+        updateLibraryStatus('O arquivo mudou em outro navegador. Reconecte a biblioteca antes de continuar sincronizando.', 'warning');
+        return false;
+      }
+      const serialized=JSON.stringify(payload,null,2);
+      const writable=await libraryFileHandle.createWritable();
+      await writable.write(serialized);
+      await writable.close();
+      const updatedFile=await libraryFileHandle.getFile();libraryLastModified=updatedFile.lastModified;libraryLastContent=serialized;
+      libraryPermissionNeeded=false;libraryLastError='';
+      updateLibraryStatus(`Sincronização ativa · ${libraryFileHandle.name}`, 'connected');
+      return true;
+    } catch(e) {
+      libraryLastError=e?.message||'Falha ao atualizar a biblioteca portátil';
+      updateLibraryStatus(`Não foi possível sincronizar ${libraryFileHandle?.name||'a biblioteca'}. Reconecte o arquivo.`, 'warning');
+      return false;
+    }
+  }
+  async function writeProjectStore() {
+    const payload=clone(projectStore);
+    let localSaved=false;
+    try {
+      const db=await openProjectDb();
+      await new Promise((resolve,reject)=>{const tx=db.transaction('appdata','readwrite');tx.objectStore('appdata').put({key:'projects',value:payload});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('Falha ao gravar projetos'));});
+      localSaved=true;
+    } catch(e) {
+      try { localStorage.setItem(PROJECTS_KEY,JSON.stringify(payload)); localSaved=true; }
+      catch(storageError) { localSaved=false; }
+    }
+    if(libraryFileHandle) {
+      const portable=makeLibraryPayload();
+      libraryWriteQueue=libraryWriteQueue.then(()=>writeLinkedLibrary(portable),()=>writeLinkedLibrary(portable));
+      await libraryWriteQueue;
+    }
+    if(!localSaved) {
+      updateLibraryStatus('Falha no armazenamento deste navegador. Exporte uma biblioteca JSON para não perder alterações.', 'warning');
+    }
+    return localSaved;
+  }
+  async function improveStorageDurability() {
+    try {
+      if(navigator.storage?.persist) storagePersistenceGranted=await navigator.storage.persist();
+      else storagePersistenceGranted=false;
+    } catch(e) { storagePersistenceGranted=false; }
+  }
+  function libraryDownload() {
+    const payload=makeLibraryPayload();
+    const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='mapa-mental-biblioteca.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+    toast('Biblioteca completa exportada');
+  }
+  async function loadPortableLibrary(data,handle=null) {
+    const normalized=normalizedLibrary(data);
+    const hasLocalWork=projectStore.projects.some(p=>(p.name&&p.name!=='Sem nome')||(p.state?.nodes?.length>1)||(p.state?.nodes?.[0]?.title&&p.state.nodes[0].title!=='Nova ideia')||(p.state?.lines?.length)||(p.state?.texts?.length));
+    if(hasLocalWork && !confirm('Abrir esta biblioteca substituirá a lista de projetos atualmente carregada neste navegador. Deseja continuar?')) return;
+    clearTimeout(saveTimer);
+    captureCurrentProject();
+    projectStore=normalized;activeProjectId=normalized.activeId;projectStore.activeId=activeProjectId;
+    libraryFileHandle=handle;
+    libraryPermissionNeeded=false;libraryLastError='';
+    if(handle) {
+      try {await storeLibraryHandle(handle);} catch(e) {libraryFileHandle=null;throw new Error('O navegador não conseguiu guardar a permissão para este arquivo.');}
+    }
+    const active=currentProject();
+    state=normalizeMapState(active.state);state.projectName=active.name;
+    camera=active.view&&Number.isFinite(active.view.x)&&Number.isFinite(active.view.y)?{x:active.view.x,y:active.view.y,zoom:Math.max(.28,Math.min(2.1,Number(active.view.zoom)||1))}:{x:0,y:0,zoom:1};
+    selected=new Set(state.nodes[0]?[state.nodes[0].id]:[]);selectedFree=null;history=[];historyIndex=-1;snapshot();
+    storeReady=true;renderProjectList();render();updateCamera();closeMenus();$('#projectContextMenu').classList.remove('open');
+    if(!active.view)requestAnimationFrame(()=>centerCamera());
+    const saved=await writeProjectStore();
+    if(!saved) throw new Error('A biblioteca abriu, mas o navegador não conseguiu guardar uma cópia local.');
+    if(handle && libraryLastError) updateLibraryStatus(`Biblioteca aberta, mas a sincronização falhou: ${libraryLastError}`, 'warning');
+    else if(handle) updateLibraryStatus(`Sincronização ativa · ${handle.name}`, 'connected');
+    else updateLibraryStatus('Biblioteca importada. Exporte novamente para levar futuras alterações a outro navegador.', 'warning');
+    toast(`Biblioteca aberta · ${projectStore.projects.length} mapas`);
+  }
+  async function createPortableLibrary() {
+    captureCurrentProject();
+    if(typeof window.showSaveFilePicker!=='function') {libraryDownload();updateLibraryStatus('Este navegador não grava arquivos automaticamente. Use Exportar biblioteca após editar.', 'warning');return;}
+    try {
+      const handle=await window.showSaveFilePicker({suggestedName:'mapa-mental-biblioteca.json',types:[{description:'Biblioteca de mapas',accept:{'application/json':['.json']}}]});
+      libraryFileHandle=handle;libraryLastModified=null;libraryLastContent=null;
+      const permission=await handle.requestPermission({mode:'readwrite'});
+      if(permission!=='granted') {libraryPermissionNeeded=true;updateLibraryStatus('Permissão de gravação não concedida.', 'warning');toast('Permita acesso de gravação ao arquivo para ativar a sincronização.');return;}
+      try {await storeLibraryHandle(handle);} catch(e) {libraryFileHandle=null;throw new Error('O navegador não permitiu guardar a referência ao arquivo.');}
+      const ok=await writeProjectStore();
+      if(!ok) throw new Error('Não foi possível guardar os dados locais.');
+      if(libraryLastError) throw new Error(libraryLastError);
+      updateLibraryStatus(`Sincronização ativa · ${handle.name}`, 'connected');
+      toast('Biblioteca portátil criada. As alterações serão gravadas automaticamente.');
+    } catch(e) {
+      if(e?.name==='AbortError')return;
+      libraryFileHandle=null;updateLibraryStatus('Não foi possível criar a biblioteca portátil. Use Exportar biblioteca.', 'warning');alert(`Não foi possível criar a biblioteca portátil.\n\n${e?.message||e}`);
+    }
+  }
+  async function openPortableLibrary() {
+    if(typeof window.showOpenFilePicker!=='function') {$('#libraryFileInput').click();return;}
+    try {
+      const [handle]=await window.showOpenFilePicker({multiple:false,types:[{description:'Biblioteca de mapas',accept:{'application/json':['.json']}}]});
+      const permission=await handle.requestPermission({mode:'readwrite'});
+      if(permission!=='granted') {toast('Permissão de leitura e gravação não concedida.');return;}
+      const file=await handle.getFile();libraryLastModified=file.lastModified;libraryLastContent=await file.text();const data=JSON.parse(libraryLastContent);
+      await loadPortableLibrary(data,handle);
+    } catch(e) {
+      if(e?.name==='AbortError')return;
+      alert(`Não foi possível abrir a biblioteca.\n\n${e?.message||e}`);
+    }
+  }
+  async function reconnectPortableLibrary() {
+    if(!libraryFileHandle) libraryFileHandle=await readStoredLibraryHandle();
+    if(!libraryFileHandle) {toast('Nenhum arquivo de biblioteca está vinculado.');return;}
+    try {
+      const permission=await libraryFileHandle.requestPermission({mode:'readwrite'});
+      if(permission!=='granted') {updateLibraryStatus('Permissão não concedida para a biblioteca.', 'warning');return;}
+      const imported=await readLibraryHandle(libraryFileHandle);
+      await loadPortableLibrary({format:LIBRARY_FORMAT,projects:imported.projects,activeId:imported.activeId},libraryFileHandle);
+    } catch(e) {updateLibraryStatus('Não foi possível reconectar a biblioteca. Abra o arquivo novamente.', 'warning');alert(`Não foi possível reconectar a biblioteca.\n\n${e?.message||e}`);}
+  }
+  async function disconnectPortableLibrary() {
+    libraryFileHandle=null;libraryPermissionNeeded=false;libraryLastModified=null;libraryLastContent=null;libraryLastError='';await clearStoredLibraryHandle();
+    updateLibraryStatus('Salvamento automático neste navegador; use Exportar biblioteca para compartilhar.', '');
+    toast('Biblioteca portátil desvinculada');
+  }
+  function renderProjectList() {
+    const list=$('#projectList'); if(!list)return;
+    list.innerHTML='';
+    projectStore.projects.forEach(project=>{
+      const item=document.createElement('div');item.className='project-item'+(project.id===activeProjectId?' active':'');item.dataset.projectId=project.id;
+      const select=document.createElement('button');select.type='button';select.className='project-select';select.dataset.projectSelect=project.id;select.title=project.name||'Sem nome';
+      const label=document.createElement('span');label.textContent=project.name||'Sem nome';select.appendChild(label);
+      const del=document.createElement('button');del.type='button';del.className='project-delete';del.dataset.projectDelete=project.id;del.title='Excluir projeto';del.setAttribute('aria-label','Excluir projeto');del.textContent='×';
+      item.append(select,del);list.appendChild(item);
+    });
+  }
+  function openProjectContext(id,x,y) {
+    projectContextId=id;const menu=$('#projectContextMenu');menu.style.left=Math.max(10,Math.min(x,window.innerWidth-235))+'px';menu.style.top=Math.max(10,Math.min(y,window.innerHeight-100))+'px';menu.classList.add('open');
+  }
+  function openProjectRename(id) {
+    const project=projectStore.projects.find(p=>p.id===id);if(!project)return;
+    projectRenameId=id;$('#projectRenameInput').value=project.name||'';$('#projectRenameModal').classList.add('open');setTimeout(()=>{$('#projectRenameInput').focus();$('#projectRenameInput').select();},30);
+  }
+  async function renameProject(id,name) {
+    const project=projectStore.projects.find(p=>p.id===id);if(!project)return;
+    const clean=String(name||'').trim().slice(0,90)||'Sem nome';project.name=clean;
+    if(id===activeProjectId)state.projectName=clean;
+    captureCurrentProject();renderProjectList();await writeProjectStore();toast('Projeto renomeado');
+  }
+  async function flushProjectSave() {
+    clearTimeout(saveTimer);captureCurrentProject();
+    try {
+      const ok=await writeProjectStore();
+      if(!ok) { updateLibraryStatus('Falha ao salvar neste navegador. Exporte a biblioteca JSON imediatamente.', 'warning'); if(!storageFailureNotified){toast('Falha no salvamento automático. Exporte a biblioteca JSON.');storageFailureNotified=true;} }
+      else storageFailureNotified=false;
+      setStatus('');
+    } catch(e) { updateLibraryStatus('Falha no salvamento automático. Exporte a biblioteca JSON.', 'warning'); if(!storageFailureNotified){toast('Não foi possível salvar os projetos localmente');storageFailureNotified=true;} }
+  }
+  async function activateProject(project) {
+    clearTimeout(saveTimer);
+    if(activeProjectId)captureCurrentProject();
+    try {await writeProjectStore();} catch(e) {}
+    if(!projectStore.projects.some(p=>p.id===project.id))projectStore.projects.unshift(project);
+    activeProjectId=project.id;projectStore.activeId=project.id;
+    state=normalizeMapState(project.state);state.projectName=project.name||'Sem nome';
+    camera=project.view&&Number.isFinite(project.view.x)&&Number.isFinite(project.view.y)?{x:project.view.x,y:project.view.y,zoom:Math.max(.28,Math.min(2.1,Number(project.view.zoom)||1))}:{x:0,y:0,zoom:1};
+    selected=new Set(state.nodes[0]?[state.nodes[0].id]:[]);selectedFree=null;history=[];historyIndex=-1;snapshot();
+    renderProjectList();render();updateCamera();closeMenus();$('#projectContextMenu').classList.remove('open');
+    if(!project.view)requestAnimationFrame(()=>centerCamera());
+    await writeProjectStore();
+  }
+  async function createProjectRecord(name,mapState=blankMapState(),view=null) {
+    clearTimeout(saveTimer);if(activeProjectId)captureCurrentProject();
+    try {await writeProjectStore();} catch(e) {}
+    const project={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:String(name||'Sem nome').trim()||'Sem nome',state:normalizeMapState(mapState),view:view?clone(view):null,updatedAt:Date.now()};
+    project.state.projectName=project.name;projectStore.projects.unshift(project);activeProjectId=project.id;projectStore.activeId=project.id;
+    state=clone(project.state);camera={x:0,y:0,zoom:1};selected=new Set(state.nodes[0]?[state.nodes[0].id]:[]);selectedFree=null;history=[];historyIndex=-1;snapshot();
+    renderProjectList();render();centerCamera();await writeProjectStore();
+    persist();return project;
+  }
+  async function deleteProject(id) {
+    const project=projectStore.projects.find(p=>p.id===id);if(!project)return;
+    const label=project.name||'Sem nome';
+    const ok=confirm(`Tem certeza de que deseja excluir o projeto “${label}”?\n\nA exclusão remove a cópia armazenada neste navegador. Se quiser guardar uma cópia no seu computador, cancele esta exclusão e use “Salvar JSON” antes de excluir.`);
+    if(!ok)return;
+    clearTimeout(saveTimer);if(id===activeProjectId)captureCurrentProject();
+    projectStore.projects=projectStore.projects.filter(p=>p.id!==id);
+    if(id===activeProjectId){
+      activeProjectId=null;
+      if(projectStore.projects.length){const next=projectStore.projects[0];await activateProject(next);}
+      else {const fresh={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:'Sem nome',state:blankMapState(),view:null,updatedAt:Date.now()};projectStore.projects.push(fresh);await activateProject(fresh);centerCamera();}
+    } else {renderProjectList();await writeProjectStore();}
+    toast('Projeto excluído');
+  }
   function getNode(id) { return state.nodes.find(n => n.id === id); }
   function setPresentationMode(enabled) {
     presentationMode = !!enabled;
@@ -343,10 +722,7 @@
       : '<span class="ico">⛶</span><span class="tool-label">Apresentar</span>';
     requestAnimationFrame(() => drawEdges());
   }
-  function setStatus(message, saved=false) {
-    $('#saveStateText').textContent = message;
-    $('#saveState').classList.toggle('saved', saved);
-  }
+  function setStatus(message, saved=false) { /* indicador removido da interface; salvamento continua automático */ }
   function backgroundDotFor(color) {
     const hex=String(color||DEFAULT_BACKGROUND).replace('#','');
     if(!/^[0-9a-f]{6}$/i.test(hex)) return '#dfe2e5';
@@ -398,25 +774,26 @@
     state.lines ||= []; state.texts ||= []; state.projectName ||= '';
     state.backgroundColor = /^#[0-9a-f]{6}$/i.test(state.backgroundColor||'') ? state.backgroundColor : DEFAULT_BACKGROUND;
     selected = new Set(state.nodes[0] ? [state.nodes[0].id] : []); selectedFree = null;
-    $('#projectName').value = state.projectName;
     render(); updateHistoryButtons(); persist();
   }
   function persist() {
+    if(!storeReady || !activeProjectId)return;
     clearTimeout(saveTimer);
-    setStatus('Salvando neste navegador…');
-    saveTimer = setTimeout(() => {
+    saveTimer=setTimeout(async()=>{
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({format:'mapa-mental-studio',version:1,...state}));
-        setStatus('Salvo neste navegador', true);
-      } catch (e) {
-        setStatus('Arquivo muito grande para salvar automaticamente');
-      }
-    }, 250);
+        captureCurrentProject();
+        const ok=await writeProjectStore();
+        renderProjectList();setStatus('Salvo localmente',true);
+        if(!ok) { updateLibraryStatus('Falha no salvamento neste navegador. Exporte todos os mapas.', 'warning'); if(!storageFailureNotified){toast('Falha no salvamento automático. Exporte a biblioteca JSON.');storageFailureNotified=true;} }
+        else { storageFailureNotified=false; if(!libraryFileHandle && !libraryPermissionNeeded) updateLibraryStatus('Salvamento automático neste navegador', ''); }
+      } catch(e){setStatus('Falha no salvamento automático');updateLibraryStatus('Falha no salvamento automático. Exporte a biblioteca JSON.', 'warning');if(!storageFailureNotified){toast('Não foi possível salvar automaticamente. Exporte a biblioteca JSON.');storageFailureNotified=true;}}
+    },250);
   }
   function commit() { snapshot(); persist(); }
   function updateCamera() {
     world.style.transform = `translate(${camera.x}px, ${camera.y}px) scale(${camera.zoom})`;
     $('#zoomLabel').textContent = `${Math.round(camera.zoom*100)}%`;
+    if(storeReady&&activeProjectId)persist();
   }
   function screenToWorld(x,y) {
     const r = canvas.getBoundingClientRect();
@@ -799,7 +1176,7 @@
     const menuHeight=contextMenu.offsetHeight;
     contextMenu.style.top=Math.max(10,Math.min(y,window.innerHeight-menuHeight-10))+'px';
   }
-  function closeMenus() { contextMenu.classList.remove('open'); palettePop.classList.remove('open'); backgroundPop.classList.remove('open'); }
+  function closeMenus() { contextMenu.classList.remove('open'); palettePop.classList.remove('open'); backgroundPop.classList.remove('open'); $('#projectContextMenu')?.classList.remove('open'); }
   function renderSwatches(container, activeColor, onPick, colors=PALETTE) {
     container.innerHTML='';
     colors.forEach(color=>{
@@ -860,21 +1237,23 @@
     state.nodes.push(copy);selected=new Set([copy.id]);commit();render();closeMenus();toast('Caixa duplicada');
   }
   function togglePinPalette() {
-    palettePinned=!palettePinned; localStorage.setItem('mapa-mental-palette-pinned',palettePinned?'1':'0');
+    palettePinned=!palettePinned; safeStorageSet('mapa-mental-palette-pinned',palettePinned?'1':'0');
     $('#pinPalette').checked=palettePinned; $('#pinLabel').textContent=palettePinned?'Desafixar paleta':'Fixar paleta';
   }
   function exportJson() {
-    state.projectName=$('#projectName').value.trim();
+    const project=currentProject();
+    state.projectName=project?.name||state.projectName||'Sem nome';
     const payload={format:'mapa-mental-studio',version:1,exportedAt:new Date().toISOString(),...clone(state)};
     const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
-    const safeName=(state.projectName||'sem-nome').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'sem-nome';
+    const safeName=(state.projectName||'sem-nome').replace(/\.json$/i,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'sem-nome';
     const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=`mapaMenta_${safeName}.json`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
     setStatus('JSON exportado',true); toast('Mapa salvo como arquivo JSON');
   }
   function importJson(file) {
-    const reader=new FileReader(); reader.onload=()=>{
+    const reader=new FileReader(); reader.onload=async()=>{
       try {
         const data=JSON.parse(reader.result);
+        if(data?.format===LIBRARY_FORMAT) { await loadPortableLibrary(data,null); return; }
         if(!data || !Array.isArray(data.nodes) || data.nodes.length>1500) throw new Error('Formato inválido');
         const valid=data.nodes.every(n=>n && typeof n.id==='string' && Number.isFinite(Number(n.x)) && Number.isFinite(Number(n.y)));
         if(!valid) throw new Error('Estrutura inválida');
@@ -882,15 +1261,17 @@
         const importedLines=Array.isArray(data.lines)?data.lines.filter(l=>l&&typeof l.id==='string'&&[l.x1,l.y1,l.x2,l.y2].every(v=>Number.isFinite(Number(v)))).map(l=>({id:l.id,x1:Number(l.x1),y1:Number(l.y1),x2:Number(l.x2),y2:Number(l.y2),type:l.type==='arrow'?'arrow':'straight',style:l.style==='dashed'?'dashed':'solid',width:Math.max(1,Math.min(10,Number(l.width)||2))})):[];
         const importedTexts=Array.isArray(data.texts)?data.texts.filter(t=>t&&typeof t.id==='string'&&Number.isFinite(Number(t.x))&&Number.isFinite(Number(t.y))).map(t=>({id:t.id,x:Number(t.x),y:Number(t.y),text:String(t.text||''),fontFamily:FONT_FAMILIES.includes(t.fontFamily)?t.fontFamily:'Inter',fontSize:Math.max(8,Math.min(72,Number(t.fontSize)||14))})):[];
         const allIds=[...importedNodes,...importedLines,...importedTexts].map(n=>Number(String(n.id).replace(/\D/g,''))+1||1);
-        state={projectName:String(data.projectName||''),backgroundColor:/^#[0-9a-f]{6}$/i.test(data.backgroundColor||'')?data.backgroundColor:DEFAULT_BACKGROUND,nodes:importedNodes,lines:importedLines,texts:importedTexts,nextId:Math.max(Number(data.nextId)||1,...allIds)};
-        $('#projectName').value=state.projectName; selected=new Set(state.nodes[0]?[state.nodes[0].id]:[]); selectedFree=null; history=[];historyIndex=-1;snapshot();render();persist();closeMenus();fitMap();toast('Mapa importado com sucesso');
+        const importedState={projectName:String(data.projectName||''),backgroundColor:/^#[0-9a-f]{6}$/i.test(data.backgroundColor||'')?data.backgroundColor:DEFAULT_BACKGROUND,nodes:importedNodes,lines:importedLines,texts:importedTexts,nextId:Math.max(Number(data.nextId)||1,...allIds)};
+        const fileProjectName=file.name||'Projeto importado.json';
+        await createProjectRecord(fileProjectName,importedState,null);
+        closeMenus();fitMap();toast('JSON aberto como novo projeto');
       } catch(e) { alert('Não foi possível abrir este arquivo. Verifique se é um JSON exportado pelo Mapa Mental Studio.'); }
     }; reader.readAsText(file);
   }
   function newMap() {
-    if(!confirm('Criar um novo mapa? O mapa atual será substituído. Exporte um JSON para guardar uma cópia.'))return;
-    state={projectName:'',backgroundColor:DEFAULT_BACKGROUND,nodes:[{id:'n1',parentId:null,side:null,x:0,y:0,title:'Nova ideia',body:'',color:'#ffffff',textColor:null,cornerStyle:'rounded',outline:true,image:null,link:''}],lines:[],texts:[],nextId:2};
-    $('#projectName').value=''; selectedFree=null; selected=new Set(['n1']);history=[];historyIndex=-1;snapshot();render();persist();centerCamera();requestAnimationFrame(()=>beginTitleEdit('n1'));toast('Novo mapa criado');
+    createProjectRecord('Sem nome',blankMapState(),null).then(()=>{
+      centerCamera();requestAnimationFrame(()=>beginTitleEdit('n1'));toast('Novo projeto criado');
+    });
   }
   function copySelection() {
     const ids=new Set(selected); if(!ids.size)return false;
@@ -1065,12 +1446,12 @@
     if((e.key==='Delete'||e.key==='Backspace')&&!typing&&selected.size){e.preventDefault();if(selected.size===1)deleteNode([...selected][0]);else {const ids=[...selected];ids.forEach(id=>{const n=getNode(id);if(n){state.nodes=state.nodes.filter(x=>x.id!==id);state.nodes.forEach(x=>{if(x.parentId===id){x.parentId=null;x.side=null;}});}});selected=new Set(state.nodes[0]?[state.nodes[0].id]:[]);commit();render();toast('Caixas excluídas');}}
     if(e.key==='Escape'){
       if(presentationMode){setPresentationMode(false);return;}
-      closeMenus();$('#lineMenu').classList.remove('open');editModal.classList.remove('open');linkModal.classList.remove('open');closeImageActions();
+      closeMenus();$('#lineMenu').classList.remove('open');editModal.classList.remove('open');linkModal.classList.remove('open');$('#projectRenameModal').classList.remove('open');closeImageActions();
       if(drawMode){drawMode=null;drawingLine=null;$('#linePreview')?.remove();canvas.classList.remove('draw-line-mode');}
     }
   });
   document.addEventListener('pointerdown',e=>{
-    if(!e.target.closest('#contextMenu')&&!e.target.closest('[data-more]')&&!e.target.closest('#palettePop')&&!e.target.closest('#paletteBtn')&&!e.target.closest('#backgroundPop')&&!e.target.closest('#backgroundBtn'))closeMenus();
+    if(!e.target.closest('#contextMenu')&&!e.target.closest('#projectContextMenu')&&!e.target.closest('[data-more]')&&!e.target.closest('#palettePop')&&!e.target.closest('#paletteBtn')&&!e.target.closest('#backgroundPop')&&!e.target.closest('#backgroundBtn'))closeMenus();
   });
   contextMenu.addEventListener('click',e=>{
     const item=e.target.closest('[data-action]');if(!item)return;const action=item.dataset.action;const id=contextId;
@@ -1112,11 +1493,70 @@
   $('#textSizeInput').addEventListener('input',e=>{const item=selectedFree?.type==='text'?getFreeText(selectedFree.id):null;if(!item)return;const size=Math.max(8,Math.min(72,Number(e.target.value)||14));item.fontSize=size;const el=$(`[data-text-id="${item.id}"]`);if(el)el.style.fontSize=size+'px';});
   $('#textSizeInput').addEventListener('change',()=>{if(selectedFree?.type==='text')commit();});
   $('#addTextBtn').addEventListener('click',addFreeText);
-  $('#projectName').addEventListener('input',e=>{state.projectName=e.target.value;setStatus('Alterações pendentes');});
-  $('#projectName').addEventListener('change',()=>{state.projectName=$('#projectName').value.trim();commit();});
-  $('#projectName').addEventListener('blur',()=>{state.projectName=$('#projectName').value.trim();commit();});
   document.addEventListener('pointerdown',e=>{if(!e.target.closest('#lineMenu')&&!e.target.closest('#lineToolBtn'))$('#lineMenu').classList.remove('open');});
 
+  $('#libraryBtn').addEventListener('click',e=>{
+    e.stopPropagation();
+    const menu=$('#libraryMenu');
+    if(menu.classList.contains('open')) {menu.classList.remove('open');return;}
+    const rect=$('#libraryBtn').getBoundingClientRect();menu.style.left=Math.max(10,Math.min(rect.left,window.innerWidth-245))+'px';menu.style.top=Math.min(window.innerHeight-230,rect.bottom+5)+'px';menu.classList.add('open');
+  });
+  $('#libraryMenu').addEventListener('click',async e=>{
+    const item=e.target.closest('[data-library-action]');if(!item)return;
+    const action=item.dataset.libraryAction;$('#libraryMenu').classList.remove('open');
+    if(action==='create')await createPortableLibrary();
+    if(action==='open')await openPortableLibrary();
+    if(action==='export')libraryDownload();
+    if(action==='reconnect')await reconnectPortableLibrary();
+    if(action==='disconnect')await disconnectPortableLibrary();
+  });
+  document.addEventListener('pointerdown',e=>{if(!e.target.closest('#libraryMenu')&&!e.target.closest('#libraryBtn'))$('#libraryMenu').classList.remove('open');});
+  $('#libraryFileInput').addEventListener('change',async e=>{
+    const file=e.target.files?.[0];if(!file)return;
+    try {const data=JSON.parse(await file.text());await loadPortableLibrary(data,null);}
+    catch(err) {alert(`Não foi possível abrir a biblioteca.
+
+${err?.message||err}`);}
+    e.target.value='';
+  });
+  $('#projectList').addEventListener('click',e=>{
+    const del=e.target.closest('[data-project-delete]');
+    if(del){e.stopPropagation();deleteProject(del.dataset.projectDelete);return;}
+    const select=e.target.closest('[data-project-select]');
+    if(select){switchProject(select.dataset.projectSelect);}
+  });
+  $('#projectList').addEventListener('contextmenu',e=>{
+    const item=e.target.closest('[data-project-id]');if(!item)return;
+    e.preventDefault();openProjectContext(item.dataset.projectId,e.clientX,e.clientY);
+  });
+  async function switchProject(id) {
+    if(id===activeProjectId)return;
+    const project=projectStore.projects.find(p=>p.id===id);if(!project)return;
+    await activateProject(project);toast('Projeto aberto');
+  }
+  $('#projectContextMenu').addEventListener('click',e=>{
+    const item=e.target.closest('[data-project-action]');if(!item)return;
+    const action=item.dataset.projectAction,id=projectContextId;$('#projectContextMenu').classList.remove('open');
+    if(action==='rename')openProjectRename(id);if(action==='delete')deleteProject(id);
+  });
+  $('#projectRenameForm').addEventListener('submit',async e=>{
+    e.preventDefault();const value=$('#projectRenameInput').value;
+    await renameProject(projectRenameId,value);$('#projectRenameModal').classList.remove('open');projectRenameId=null;
+  });
+  $('#cancelProjectRename').addEventListener('click',()=>{$('#projectRenameModal').classList.remove('open');projectRenameId=null;});
+  $('#projectRenameModal').addEventListener('click',e=>{if(e.target===$('#projectRenameModal')){$('#projectRenameModal').classList.remove('open');projectRenameId=null;}});
+  $('#authForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    if(!storeReady){$('#authError').textContent='Carregando seus projetos. Tente novamente em instantes.';return;}
+    if($('#authPassword').value==='jaganhou'){
+      $('#authGate').classList.add('hidden');document.body.classList.remove('locked');$('#authError').textContent='';
+      if(editInitialTopicAfterLogin&&state.nodes[0])setTimeout(()=>beginTitleEdit(state.nodes[0].id),120);
+      editInitialTopicAfterLogin=false;
+    } else {$('#authError').textContent='Senha incorreta. Tente novamente.';$('#authPassword').select();}
+  });
+  document.addEventListener('pointerdown',e=>{
+    if(!e.target.closest('#projectContextMenu')&&!e.target.closest('#projectList'))$('#projectContextMenu').classList.remove('open');
+  });
   $('#imageFile').addEventListener('change',e=>{
     const file=e.target.files?.[0]; if(!file)return; if(file.size>5*1024*1024){alert('Escolha uma imagem de até 5 MB para manter o arquivo leve.');e.target.value='';return;}
     const reader=new FileReader();reader.onload=()=>{const n=getNode(imageTargetId);if(n){n.image=reader.result;commit();render();toast('Imagem adicionada à caixa');}e.target.value='';};reader.readAsDataURL(file);
@@ -1138,18 +1578,70 @@
     const color=e.target.value; if(!PALETTE.includes(color))PALETTE[PALETTE.length-1]=color;
     selected.forEach(id=>{const n=getNode(id);if(n)n.color=color;});commit();render();renderToolbarSwatches();
   });
-  // Inicialização e recuperação do último mapa salvo neste navegador.
-  try {
-    const saved=localStorage.getItem(STORAGE_KEY);if(saved){const data=JSON.parse(saved);if(Array.isArray(data.nodes)&&data.nodes.length){state={projectName:data.projectName||'',backgroundColor:/^#[0-9a-f]{6}$/i.test(data.backgroundColor||'')?data.backgroundColor:DEFAULT_BACKGROUND,nodes:data.nodes.map(n=>({...n,outline:n.outline!==false})),lines:Array.isArray(data.lines)?data.lines:[],texts:Array.isArray(data.texts)?data.texts:[],nextId:data.nextId||2};selected=new Set([state.nodes[0].id]);}}
-    $('#projectName').value=state.projectName||'';
-    palettePinned=localStorage.getItem('mapa-mental-palette-pinned')==='1';$('#pinPalette').checked=palettePinned;
-    state.backgroundColor = /^#[0-9a-f]{6}$/i.test(state.backgroundColor||'') ? state.backgroundColor : DEFAULT_BACKGROUND;
-  } catch {}
-  snapshot(); render(); centerCamera();
-  if(state.nodes.length>1) requestAnimationFrame(()=>fitMap());
+  // Inicialização do gerenciador de projetos e migração da versão anterior.
+  async function initializeProjects() {
+    palettePinned=safeStorageGet('mapa-mental-palette-pinned')==='1';$('#pinPalette').checked=palettePinned;
+    await improveStorageDurability();
+    let stored=await readProjectStore();
+    const savedHandle=await readStoredLibraryHandle();
+    if(savedHandle) {
+      libraryFileHandle=savedHandle;
+      try {
+        const permission=await savedHandle.queryPermission({mode:'readwrite'});
+        if(permission==='granted') {
+          const portable=await readLibraryHandle(savedHandle);
+          stored={activeId:portable.activeId,projects:portable.projects};
+          updateLibraryStatus(`Sincronização ativa · ${savedHandle.name}`, 'connected');
+        } else {
+          libraryPermissionNeeded=true;
+          updateLibraryStatus(`Biblioteca vinculada (${savedHandle.name}). Clique em Biblioteca portátil > Reconectar.`, 'warning');
+        }
+      } catch(e) {
+        libraryPermissionNeeded=true;
+        updateLibraryStatus('Biblioteca vinculada, mas não acessível. Reconecte o arquivo.', 'warning');
+      }
+    } else {
+      updateLibraryStatus('Salvamento automático neste navegador', '');
+    }
+    if(!stored || !Array.isArray(stored.projects) || !stored.projects.length) {
+      let migrated=null;
+      try {const legacy=safeStorageGet(STORAGE_KEY);if(legacy){const parsed=JSON.parse(legacy);if(Array.isArray(parsed.nodes)&&parsed.nodes.length)migrated=normalizeMapState(parsed);}} catch(e) {}
+      const first={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:migrated?.projectName||'Sem nome',state:migrated||blankMapState(),view:null,updatedAt:Date.now()};
+      projectStore={activeId:first.id,projects:[first]};editInitialTopicAfterLogin=!migrated;
+      await writeProjectStore();
+    } else {
+      projectStore={activeId:stored.activeId||stored.projects[0].id,projects:stored.projects.filter(p=>p&&typeof p.id==='string').map(p=>({id:p.id,name:String(p.name||'Sem nome'),state:normalizeMapState(p.state),view:p.view&&Number.isFinite(p.view.x)&&Number.isFinite(p.view.y)?p.view:null,updatedAt:Number(p.updatedAt)||Date.now()}))};
+      if(!projectStore.projects.length){const first={id:'p'+Date.now().toString(36),name:'Sem nome',state:blankMapState(),view:null,updatedAt:Date.now()};projectStore.projects=[first];projectStore.activeId=first.id;editInitialTopicAfterLogin=true;}
+      if(!projectStore.projects.some(p=>p.id===projectStore.activeId))projectStore.activeId=projectStore.projects[0].id;
+    }
+    activeProjectId=projectStore.activeId;
+    const active=currentProject();state=normalizeMapState(active.state);state.projectName=active.name;
+    camera=active.view&&Number.isFinite(active.view.x)&&Number.isFinite(active.view.y)?{x:active.view.x,y:active.view.y,zoom:Math.max(.28,Math.min(2.1,Number(active.view.zoom)||1))}:{x:0,y:0,zoom:1};
+    selected=new Set(state.nodes[0]?[state.nodes[0].id]:[]);selectedFree=null;
+    storeReady=true;renderProjectList();snapshot();render();updateCamera();
+    if(!active.view){centerCamera();if(state.nodes.length>1)requestAnimationFrame(()=>fitMap());}
+    const saved=await writeProjectStore();
+    if(!saved) updateLibraryStatus('Armazenamento local indisponível. Exporte a biblioteca JSON.', 'warning');
+    else if(libraryFileHandle && !libraryPermissionNeeded) updateLibraryStatus(`Sincronização ativa · ${libraryFileHandle.name}`, 'connected');
+    else if(!libraryFileHandle) updateLibraryStatus(storagePersistenceGranted?'Salvamento local protegido neste navegador':'Salvamento automático neste navegador · exporte uma biblioteca para compartilhar', '');
+  }
+  initializeProjects().catch(err=>{
+    console.error(err);projectStore={activeId:'fallback',projects:[{id:'fallback',name:'Sem nome',state:blankMapState(),view:null,updatedAt:Date.now()}]};activeProjectId='fallback';state=blankMapState();storeReady=true;renderProjectList();snapshot();render();centerCamera();
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&storeReady)flushProjectSave();});
+  window.addEventListener('pagehide',()=>{
+    if(!storeReady||!activeProjectId)return;
+    try {
+      clearTimeout(saveTimer);captureCurrentProject();
+      const raw=JSON.stringify(projectStore);
+      try {localStorage.setItem(PROJECTS_KEY,raw);} catch(e) {}
+      try {
+        const req=indexedDB.open(PROJECT_DB_NAME,1);
+        req.onsuccess=()=>{try{const db=req.result;const tx=db.transaction('appdata','readwrite');tx.objectStore('appdata').put({key:'projects',value:clone(projectStore)});tx.oncomplete=()=>db.close();tx.onerror=()=>db.close();}catch(e){}};
+      } catch(e) {}
+    } catch(e) {}
+  });
   window.addEventListener('resize',()=>{drawEdges();});
-  // O primeiro tópico já começa pronto para receber texto.
-  if(state.nodes.length===1 && state.nodes[0].title==='Nova ideia' && !state.nodes[0].body) setTimeout(()=>beginTitleEdit(state.nodes[0].id),180);
 })();
 </script>
 </body>
